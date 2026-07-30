@@ -1,99 +1,475 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" dir="ltr">
+
+<head profile="http://gmpg.org/xfn/11">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <title>Nitrosquared</title>
-
-<link rel="stylesheet" href="style.css">
-
+<link rel="stylesheet" href="style.css" type="text/css" media="screen" />
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/demoive/skypecon@master/dist/css/skypecon.min.css">
 </head>
+
 <body>
 
-	<div id="warning-popup">
-		<div id="warning-box">
-			<div class="warningtape" style="top: -17px;"></div>
-			<div style="padding: 10px;"></div>
-			<h2>Please Note</h2>
-			<p>This website is an unfinished and most pages either dont exist or are broken.</p>
-			<a href="javascript:void(0);" onclick="closeWarningPopup()">Understood</a>
-			<div style="padding: 10px;"></div>
-			<div class="warningtape"></div>
-		</div>
-	</div>
+<div id="container">
 
-	<script>
-	function closeWarningPopup(){
-		const popup = document.getElementById("warning-popup");
-		popup.style.opacity = "0";
-		setTimeout(function(){
-			popup.style.display = "none";
-		}, 250);
-	}
-	</script>
+    <div id="top">
+        <div class="left">
+            <h1 id="site_title"><a href="index.html" onclick="clearFilters(event)">Nitrosquared</a></h1>
+            <div id="site_description">Guitarist and developer</div>
+        </div>
+        <!-- RSS button dynamically triggers XML feed download/view -->
+        <a href="#" onclick="downloadRSS(event)" class="button feed right" title="Subscribe to RSS Feed"><span></span></a>
+        <div class="clearer"></div>
+    </div>
 
-<nav id="globalheader" class="home">
-
-    <ul id="globalnav">
-
-        <li id="gn-home">
-            <a href="index.html">Home</a>
-        </li>
-
-        <li id="gn-store">
-            <a href="Wikibridges.html">Wikibridges</a>
-        </li>
-
-        <li id="gn-iphone">
-            <a href="Aboutme.html">About Me</a>
-        </li>
-
-        <li id="gn-ipad">
-            <a href="#">Contact</a>
-        </li>
-
-    </ul>
-
-</nav>
-
-<div id="main">
-
-	<a href="https://wiki.nitrosworld.org/wiki/" target="_blank">
-		<section class="hero"></section>
-	</a>
-
-    <aside class="promos">
+    <!-- Navigation Bar -->
+    <div class="path" id="nav">
         <ul>
-            <li>
-                <a href="Wikibridges.html">
-                    <img src="src/img/promo-01.png" alt="Wikibridges">
-                </a>
-            </li>
-
-            <li>
-                <a href="#">
-                    <img src="images-sub/home/images/promo_ipodtouch_spot.png" alt="Promo">
-                </a>
-            </li>
-
-            <li>
-                <a href="#">
-                    <img src="images-sub/home/images/promo_icloud.png" alt="Promo">
-                </a>
-            </li>
-
-            <li>
-                <a href="#">
-                    <img src="images-sub/home/images/promo_ipad_engraving.png" alt="Promo">
-                </a>
-            </li>
+            <li><a href="#" id="nav-home" class="active" onclick="showHomePage(event)">Home</a></li>
+            <li><a href="#" id="nav-goodies" onclick="showHomePage(event)">Goodies</a></li>
+            <li><a href="#" id="nav-posts" onclick="showPostsArchive(event)">All Posts</a></li>
         </ul>
-    </aside>
+        <div class="clearer"></div>
+    </div>
+
+    <div id="main">
+
+        <div class="left" id="main_left">
+            <!-- Dynamic Markdown posts load here -->
+            <div id="posts-container">
+                <div class="post"><h1>Loading posts...</h1></div>
+            </div>
+        </div>
+
+        <div class="right" id="main_right">
+            <div id="sidebar">
+                
+                <h2>Search</h2>
+                <div class="content">
+                    <form id="searchform" onsubmit="handleSearch(event)">
+                        <div>
+                            <input type="text" id="s" placeholder="Type to search..." />
+                            <input type="submit" id="searchsubmit" value="Search" class="submit" />
+                        </div>
+                    </form>
+                </div>
+
+                <h2>About Me</h2>
+                <div class="content">
+                    Hey, I'm Eli. I like to tinker with old tech and review stuff. I'm from Victoria, Australia. I enjoy mountain biking, coding, and web dev.
+                </div>
+
+                <h2>Total Visitors</h2>
+                <div class="content"></div>
+
+                <h2>Categories</h2>
+                <ul class="content" id="categories-list">
+                </ul>
+
+                <h2>Tags</h2>
+                <div class="content" id="tags-cloud">
+                </div>
+
+            </div>
+        </div>
+
+        <div class="clearer"></div>
+
+    </div>
+
+    <div id="footer">
+        <div class="left">
+            &copy; 2022-<script>document.write(new Date().getFullYear())</script> Nitrosquared | <a href="#top">Go to top</a>
+        </div>
+        <div class="clearer"></div>
+    </div>
+
 </div>
 
-<footer id="homefooter">
-        Copyright © 2025 Nitrosquared. All rights reserved.
-</footer>
+<script type="text/javascript">
+var allPosts = [];
+
+// Configure marked for images (ES5 syntax)
+marked.use({
+    renderer: {
+        image: function(href, title, text) {
+            var cleanHref = (typeof href === 'object' && href !== null) ? href.href : href;
+            var cleanText = (typeof href === 'object' && href !== null) ? href.text : (text || '');
+            return '<img src="' + cleanHref + '" alt="' + cleanText + '" class="left" style="max-width: 100%; height: auto; margin-right: 15px; margin-bottom: 10px;" />';
+        }
+    }
+});
+
+function getPostTimestamp(post) {
+    if (post.meta.date) {
+        var cleanDateStr = post.meta.date.replace(/(\d+)(st|nd|rd|th)/i, '$1');
+        var timestamp = new Date(cleanDateStr).getTime();
+        if (!isNaN(timestamp)) return timestamp;
+    }
+    return post.id;
+}
+
+var SKYPE_EMOTICONS = {
+  ':)':          'smile',
+  ':-)':         'smile',
+  '(smile)':     'smile',
+  ':(':          'sadsmile',
+  ':-(':         'sadsmile',
+  '(sad)':       'sadsmile',
+  ':D':          'bigsmile',
+  ':-D':         'bigsmile',
+  '(laugh)':     'bigsmile',
+  '(cool)':      'cool',
+  '(wink)':      'wink',
+  ';)':          'wink',
+  '(cry)':       'crying',
+  '(wtf)':       'wtf',
+  '(middlefinger)':'finger',
+  '(finger)':    'finger',
+  '(rock)':      'rock',
+  '(dancing)':   'dancing'
+};
+
+function replaceSkypeEmoticons(rawText) {
+  var parts = rawText.split(/(```[\s\S]*?```|`[^`]+`)/g);
+
+  var keys = [];
+  for (var k in SKYPE_EMOTICONS) {
+      if (SKYPE_EMOTICONS.hasOwnProperty(k)) {
+          keys.push(k.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&'));
+      }
+  }
+  keys.sort(function(a, b) { return b.length - a.length; });
+  var regex = new RegExp('(' + keys.join('|') + ')', 'g');
+
+  var output = [];
+  for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      if (i % 2 === 1) {
+          output.push(part);
+      } else {
+          output.push(part.replace(regex, function(match) {
+              var emoClass = SKYPE_EMOTICONS[match];
+              if (!emoClass) return match;
+              return '<i class="sc sc-' + emoClass + '" title="' + match + '"></i>';
+          }));
+      }
+  }
+  return output.join('');
+}
+
+function parsePost(rawText, id) {
+    var lines = rawText.split('\n');
+    var meta = { title: 'Untitled', date: '', category: 'General', tags: [] };
+    var bodyStartIndex = 0;
+
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (line === '') {
+            bodyStartIndex = i + 1;
+            break;
+        }
+        var colonIndex = line.indexOf(':');
+        if (colonIndex !== -1) {
+            var key = line.substring(0, colonIndex).trim().toLowerCase();
+            var val = line.substring(colonIndex + 1).trim();
+            if (key === 'tags') {
+                meta.tags = val.split(',').map(function(t) { return t.trim(); }).filter(Boolean);
+            } else {
+                meta[key] = val;
+            }
+        }
+    }
+
+    var bodyText = lines.slice(bodyStartIndex).join('\n');
+    return {
+        id: id,
+        meta: meta,
+        bodyText: bodyText,
+        html: marked.parse(replaceSkypeEmoticons(bodyText))    
+    };
+}
+
+// Legacy XMLHttpRequest loader compatible with Firefox 4 file:// and http:// protocols
+function fetchAllPosts() {
+    var posts = [];
+    var postNumber = 1;
+
+    function loadNext() {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', 'posts/' + postNumber + '.md', true);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                if (xhr.status === 200 || xhr.status === 0) { // status 0 handles local file:// loading
+                    posts.push(parsePost(xhr.responseText, postNumber));
+                    postNumber++;
+                    loadNext();
+                } else {
+                    // Finished loading all posts or file not found
+                    posts.sort(function(a, b) {
+                        return getPostTimestamp(b) - getPostTimestamp(a);
+                    });
+                    allPosts = posts;
+                    renderHomePage(allPosts);
+                    buildSidebar(allPosts);
+                }
+            }
+        };
+        xhr.send();
+    }
+    loadNext();
+}
+
+function renderHomePage(postsToDisplay) {
+    var container = document.getElementById('posts-container');
+    setActiveNav('nav-home');
+    
+    if (postsToDisplay.length === 0) {
+        container.innerHTML = '<div class="post"><h2>No posts found</h2><p>Try clearing your search or filter options.</p></div>';
+        return;
+    }
+
+    container.innerHTML = '';
+    
+    for (var i = 0; i < postsToDisplay.length; i++) {
+        var post = postsToDisplay[i];
+        var tagsHTML = post.meta.tags.map(function(t) {
+            return '<a href="#" onclick="filterByTag(\'' + t + '\', event)">' + t + '</a>';
+        }).join(', ');
+
+        if (i === 0) {
+            var splashWrapper = document.createElement('div');
+            splashWrapper.id = 'splash';
+            splashWrapper.innerHTML = 
+                '<div class="container">' +
+                    '<div class="post">' +
+                        '<h2><a href="#">' + post.meta.title + '</a></h2>' +
+                        '<div class="date">' + post.meta.date + ' in <a href="#" onclick="filterByCategory(\'' + post.meta.category + '\', event)">' + post.meta.category + '</a></div>' +
+                        '<div class="body">' + post.html + '</div>' +
+                        '<div class="metadata">' +
+                            '<div class="left"><span class="comment"><a href="#">Fresh Highlight!</a></span></div>' +
+                            '<div class="right"><span class="tag">' + tagsHTML + '</span></div>' +
+                            '<div class="clearer"></div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            container.appendChild(splashWrapper);
+        } else {
+            var postDiv = document.createElement('div');
+            postDiv.className = 'post';
+            postDiv.innerHTML = 
+                '<h1><a href="#">' + post.meta.title + '</a></h1>' +
+                '<div class="date">' + post.meta.date + '</div>' +
+                '<div class="body">' + post.html + '</div>' +
+                '<div class="metadata">' +
+                    '<div class="left">' +
+                        '<span class="comment">In <a href="#" onclick="filterByCategory(\'' + post.meta.category + '\', event)">' + post.meta.category + '</a></span>' +
+                    '</div>' +
+                    '<div class="right"><span class="tag">' + tagsHTML + '</span></div>' +
+                    '<div class="clearer"></div>' +
+                '</div>';
+            container.appendChild(postDiv);
+        }
+    }
+}
+
+function renderPostsArchive(postsToDisplay) {
+    var container = document.getElementById('posts-container');
+    setActiveNav('nav-posts');
+
+    if (postsToDisplay.length === 0) {
+        container.innerHTML = '<div class="post"><h2>No posts found</h2></div>';
+        return;
+    }
+
+    var archiveHTML = 
+        '<div class="post">' +
+            '<h1>All Posts Index</h1>' +
+            '<p>Chronological list of all posts sorted by date (newest at top).</p>' +
+            '<hr style="margin: 15px 0; border: 0; border-top: 1px solid #333;" />';
+
+    for (var i = 0; i < postsToDisplay.length; i++) {
+        var post = postsToDisplay[i];
+        var tagsHTML = post.meta.tags.map(function(t) {
+            return '<a href="#" onclick="filterByTag(\'' + t + '\', event)">' + t + '</a>';
+        }).join(', ');
+
+        archiveHTML += 
+            '<div style="margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px dashed #444;">' +
+                '<h2 style="margin: 0 0 5px 0;"><a href="#" onclick="viewSinglePost(' + post.id + ', event)">' + post.meta.title + '</a></h2>' +
+                '<div class="date" style="font-size: 0.9em; color: #888; margin-bottom: 8px;">' +
+                    post.meta.date + ' | Category: <a href="#" onclick="filterByCategory(\'' + post.meta.category + '\', event)">' + post.meta.category + '</a>' +
+                '</div>' +
+                '<div class="body">' + post.html + '</div>' +
+                '<div class="metadata" style="margin-top: 10px;">' +
+                    '<span class="tag">' + tagsHTML + '</span>' +
+                '</div>' +
+            '</div>';
+    }
+
+    archiveHTML += '</div>';
+    container.innerHTML = archiveHTML;
+}
+
+function setActiveNav(navId) {
+    var homeBtn = document.getElementById('nav-home');
+    var postsBtn = document.getElementById('nav-posts');
+    if (homeBtn) homeBtn.className = (navId === 'nav-home') ? 'active' : '';
+    if (postsBtn) postsBtn.className = (navId === 'nav-posts') ? 'active' : '';
+}
+
+function showHomePage(e) {
+    if (e) e.preventDefault();
+    renderHomePage(allPosts);
+}
+
+function showPostsArchive(e) {
+    if (e) e.preventDefault();
+    renderPostsArchive(allPosts);
+}
+
+function buildSidebar(posts) {
+    var categoriesMap = {};
+    var tagsMap = {};
+
+    for (var i = 0; i < posts.length; i++) {
+        var post = posts[i];
+        var cat = post.meta.category;
+        categoriesMap[cat] = (categoriesMap[cat] || 0) + 1;
+
+        for (var j = 0; j < post.meta.tags.length; j++) {
+            var t = post.meta.tags[j];
+            tagsMap[t] = (tagsMap[t] || 0) + 1;
+        }
+    }
+
+    var catList = document.getElementById('categories-list');
+    catList.innerHTML = '';
+    for (var cat in categoriesMap) {
+        if (categoriesMap.hasOwnProperty(cat)) {
+            var li = document.createElement('li');
+            li.innerHTML = '<a href="#" onclick="filterByCategory(\'' + cat + '\', event)">' + cat + '</a> (' + categoriesMap[cat] + ')';
+            catList.appendChild(li);
+        }
+    }
+
+    var tagCloud = document.getElementById('tags-cloud');
+    tagCloud.innerHTML = '';
+    for (var tag in tagsMap) {
+        if (tagsMap.hasOwnProperty(tag)) {
+            var count = tagsMap[tag];
+            var fontSize = 8 + Math.min(count * 2, 8);
+            var a = document.createElement('a');
+            a.href = '#';
+            a.style.fontSize = fontSize + 'pt';
+            a.innerText = tag + ' ';
+            // Use closure to capture tag value correctly
+            (function(currentTag) {
+                a.onclick = function(e) { filterByTag(currentTag, e); };
+            })(tag);
+            tagCloud.appendChild(a);
+        }
+    }
+}
+
+function downloadRSS(e) {
+    if (e) e.preventDefault();
+
+    var siteUrl = window.location.href.split('?')[0].split('#')[0];
+    var itemsXML = '';
+
+    for (var i = 0; i < allPosts.length; i++) {
+        var post = allPosts[i];
+        var cleanDescription = post.bodyText
+            .replace(/#+\s?/g, '')
+            .replace(/[*_~`]/g, '')
+            .replace(/!\[.*?\]\(.*?\)/g, '')
+            .replace(/\[(.*?)\]\(.*?\)/g, '$1')
+            .trim()
+            .substring(0, 280) + '...';
+        
+        var cleanDateStr = (post.meta.date || '').replace(/(\d+)(st|nd|rd|th)/i, '$1');
+        var parsedDate = new Date(cleanDateStr);
+        var validDate = isNaN(parsedDate.getTime()) ? new Date().toUTCString() : parsedDate.toUTCString();
+
+        itemsXML += 
+            '<item>' +
+              '<title><![CDATA[' + post.meta.title + ']]></title>' +
+              '<link>' + siteUrl + '</link>' +
+              '<guid>' + siteUrl + '#post-' + post.id + '</guid>' +
+              '<pubDate>' + validDate + '</pubDate>' +
+              '<category><![CDATA[' + post.meta.category + ']]></category>' +
+              '<description><![CDATA[' + cleanDescription + ']]></description>' +
+            '</item>';
+    }
+
+    var xmlContent = '<?xml version="1.0" encoding="UTF-8" ?>\n' +
+'<rss version="2.0">\n' +
+'  <channel>\n' +
+'    <title>Nitrosquared</title>\n' +
+'    <link>' + siteUrl + '</link>\n' +
+'    <description>Guitarist and skateboarder</description>\n' +
+'    <language>en-us</language>\n' +
+     itemsXML + '\n' +
+'  </channel>\n' +
+'</rss>';
+
+    var blob = new Blob([xmlContent], { type: 'text/xml' });
+    var url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+}
+
+function handleSearch(e) {
+    e.preventDefault();
+    var query = document.getElementById('s').value.toLowerCase();
+    var filtered = [];
+    for (var i = 0; i < allPosts.length; i++) {
+        var p = allPosts[i];
+        if (p.meta.title.toLowerCase().indexOf(query) !== -1 || p.bodyText.toLowerCase().indexOf(query) !== -1) {
+            filtered.push(p);
+        }
+    }
+    renderHomePage(filtered);
+}
+
+function filterByCategory(category, e) {
+    if (e) e.preventDefault();
+    var filtered = [];
+    for (var i = 0; i < allPosts.length; i++) {
+        if (allPosts[i].meta.category.toLowerCase() === category.toLowerCase()) {
+            filtered.push(allPosts[i]);
+        }
+    }
+    renderHomePage(filtered);
+}
+
+function filterByTag(tag, e) {
+    if (e) e.preventDefault();
+    var filtered = [];
+    for (var i = 0; i < allPosts.length; i++) {
+        var tags = allPosts[i].meta.tags;
+        var found = false;
+        for (var j = 0; j < tags.length; j++) {
+            if (tags[j].toLowerCase() === tag.toLowerCase()) {
+                found = true;
+                break;
+            }
+        }
+        if (found) filtered.push(allPosts[i]);
+    }
+    renderHomePage(filtered);
+}
+
+function clearFilters(e) {
+    if (e) e.preventDefault();
+    document.getElementById('s').value = '';
+    renderHomePage(allPosts);
+}
+
+// Start the blog engine on load
+fetchAllPosts();
+</script>
 
 </body>
 </html>
