@@ -1,15 +1,3 @@
-import os
-import glob
-import re
-from datetime import datetime
-from email.utils import format_datetime
-
-# Configuration
-POSTS_DIR = 'posts'
-OUTPUT_DIR = 'rss'
-OUTPUT_FILE = os.path.join(OUTPUT_DIR, 'index.xml')
-SITE_URL = 'https://nitrosworld.org'
-
 def parse_markdown_post(filepath, post_id):
     with open(filepath, 'r', encoding='utf-8') as f:
         content = f.read()
@@ -47,7 +35,7 @@ def parse_markdown_post(filepath, post_id):
 
     pub_date = None
     if date_str:
-        for fmt in ('%B %d, %Y', '%b %d, %Y', '%Y-%m-%d', '%d %B %Y'):
+        for fmt in ('%d %B, %Y', '%d %B %Y', '%B %d, %Y', '%b %d, %Y', '%Y-%m-%d'):
             try:
                 pub_date = datetime.strptime(date_str, fmt)
                 break
@@ -65,55 +53,3 @@ def parse_markdown_post(filepath, post_id):
         'date': format_datetime(pub_date),
         'timestamp': pub_date.timestamp()
     }
-
-def generate_feed():
-    if not os.path.exists(OUTPUT_DIR):
-        os.makedirs(OUTPUT_DIR)
-
-    post_files = glob.glob(os.path.join(POSTS_DIR, '*.md'))
-    posts = []
-
-    for filepath in post_files:
-        filename = os.path.basename(filepath)
-        try:
-            post_id = int(os.path.splitext(filename)[0])
-            post_data = parse_markdown_post(filepath, post_id)
-            posts.append(post_data)
-        except ValueError:
-            continue
-
-    # Sort strictly by timestamp, newest posts first
-    posts.sort(key=lambda x: x['timestamp'], reverse=True)
-
-    items_xml = []
-    for post in posts:
-        post_url = f"{SITE_URL}/#post-{post['id']}"
-        item = f"""    <item>
-      <title><![CDATA[{post['title']}]]></title>
-      <link>{post_url}</link>
-      <guid>{post_url}</guid>
-      <pubDate>{post['date']}</pubDate>
-      <category><![CDATA[{post['category']}]]></category>
-      <description><![CDATA[{post['description']}]]></description>
-    </item>"""
-        items_xml.append(item)
-
-    rss_content = f"""<?xml version="1.0" encoding="UTF-8" ?>
-<rss version="2.0">
-  <channel>
-    <title>Nitrosquared</title>
-    <link>{SITE_URL}</link>
-    <description>Guitarist and developer</description>
-    <language>en-us</language>
-{"\n".join(items_xml)}
-  </channel>
-</rss>
-"""
-
-    with open(OUTPUT_FILE, 'w', encoding='utf-8') as f:
-        f.write(rss_content)
-
-    print(f"Generated {OUTPUT_FILE} successfully and sorted chronologically.")
-
-if __name__ == '__main__':
-    generate_feed()
