@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+  <channel>
+    <title>Nitrosquared</title>
+    <link>https://nitrosworld.org</link>
+    <description>Guitarist and developer</description>
+    <language>en-us</language>
+    <item>
+      <title><![CDATA[how a phone from 2011 still has a community]]></title>
+      <link>https://nitrosworld.org/#post-3</link>
+      <guid>https://nitrosworld.org/#post-3</guid>
+      <pubDate>Thu, 06 Aug 2026 19:09:15 -0000</pubDate>
+      <category><![CDATA[Tech]]></category>
+      <description><![CDATA[The iPhone 4S is a phone released on the 14th of October, 2011. This is why it suprised me so much that this device still has <i>(unofficial)</i> support nearly <b>15 years later</b>.
+
+<img src="https://static0.pocketlintimages.com/wordpress/wp-content/uploads/wm/72588-phones-review-apple-iphone-4s-review-image1-iveefp5u9l.jpg?w=1200&h=675&fit=crop" width="200" style="float: right;">
+
+Even with apple dropping support for this particular iPhone in 2015 with the release of iOS 9, the madlads over at <a href="https://www.reddit.com/r/legacyjailbreak">r/LegacyJailbreak</a> are still developing tweaks to make the device work with modern software and applications even though though official support ended more than 10 years ago.
+
+And thanks to the new DRA-V6 Exploit, we can now put the iPhone 4, iPod touch 4 and iPad 2 on any version of iOS basically all the way down to launch versions. So if you haven't already, now is a great time to get into old Apple devices. :D]]></description>
+    </item>
+    <item>
+      <title><![CDATA[welcome to my blog]]></title>
+      <link>https://nitrosworld.org/#post-1</link>
+      <guid>https://nitrosworld.org/#post-1</guid>
+      <pubDate>Thu, 06 Aug 2026 19:09:15 -0000</pubDate>
+      <category><![CDATA[General]]></category>
+      <description><![CDATA[Hey, name's Eli. I make stuff on the web - this is my personal blog where I post about my interests.
+Hope you find it cool :)
+
+<img src="https://nitrosworld.org/posts/0001.JPG" width="250px" style="display: block; margin: 0 auto;">]]></description>
+    </item>
+    <item>
+      <title><![CDATA[how i developed a tweak for legacy devices]]></title>
+      <link>https://nitrosworld.org/#post-2</link>
+      <guid>https://nitrosworld.org/#post-2</guid>
+      <pubDate>Thu, 06 Aug 2026 19:09:15 -0000</pubDate>
+      <category><![CDATA[Tech]]></category>
+      <description><![CDATA[A while ago now, i developed a tweak that adds Wikipedia support to devices such as iPhones and legacy android devices as well as legacy computers that allows you to view and use Wikipedia without a modern browser such as Firefox or Google Chrome. Its called <a href="https://wiki.nitrosworld.org/">Wikibridges</a> and you can check it out if you want - all this was done with Cloudflare.]]></description>
+    </item>
+    <item>
+      <title><![CDATA[Guitar Practice - 3/08/2026]]></title>
+      <link>https://nitrosworld.org/#post-4</link>
+      <guid>https://nitrosworld.org/#post-4</guid>
+      <pubDate>Mon, 03 Aug 2026 00:00:00 -0000</pubDate>
+      <category><![CDATA[Music]]></category>
+      <description><![CDATA[Welcome to the first video in a new series where I post my daily guitar practise.
+This is why my blog has a search engine, it'll be a lot of posts.
+
+<video controls width="250px" style="display: block; margin: 0 auto;">
+  <source src="https://archive.org/download/guitarpractice-3-08-2026/3-08-2026.MP4" type="video/mp4">
+  your browser does not support videos :(
+</video>]]></description>
+    </item>
+  </channel>
+</rss>
