@@ -21,7 +21,6 @@ def parse_custom_date(date_str):
     if not date_str:
         return None
 
-    # Clean up suffixes like 'st', 'nd', 'rd', 'th' and commas
     cleaned = re.sub(r'(\d+)(st|nd|rd|th)', r'\1', date_str, flags=re.IGNORECASE)
     cleaned = cleaned.replace(',', '').lower()
     parts = cleaned.split()
@@ -31,7 +30,6 @@ def parse_custom_date(date_str):
 
     day, month_str, year = None, None, None
 
-    # Try to figure out which part is what based on content
     for p in parts:
         if p.isdigit():
             val = int(p)
@@ -130,6 +128,7 @@ def generate_feed():
     </item>"""
         items_xml.append(item)
 
+    joined_items = "\n".join(items_xml)
     rss_content = f"""<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0">
   <channel>
@@ -137,7 +136,7 @@ def generate_feed():
     <link>{SITE_URL}</link>
     <description>Guitarist and developer</description>
     <language>en-us</language>
-{"\n".join(items_xml)}
+{joined_items}
   </channel>
 </rss>
 """
@@ -145,7 +144,7 @@ def generate_feed():
     with open(OUTPUT_FILE, 'w', encoding='utf-8') as f:
         f.write(rss_content)
 
-    print(f"Generated {OUTPUT_FILE} successfully with custom date parser.")
+    print(f"Generated {OUTPUT_FILE} successfully.")
 
 if __name__ == '__main__':
     generate_feed()
